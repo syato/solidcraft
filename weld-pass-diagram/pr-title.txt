@@ -1,0 +1,1 @@
+Welds: a command draws a groove weld's section with its passes numbered, as an SVG for a weld procedure
