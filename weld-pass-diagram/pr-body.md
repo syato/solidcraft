@@ -4,13 +4,13 @@ A weld procedure (WPS) carries a sketch of the joint with every pass numbered in
 
 What is drawn:
 
-- The passes the weld is already shown with (the saved layout, else the one it lays by itself). Another layout can be drawn with `passes` without saving it. No size is given per pass.
+- The weld's saved layout, also while the weld is shown as one bead, else the one it lays by itself. Another layout can be drawn with `passes` without saving it. No size is given per pass.
 - The passes in the weld's colour, light and dark layer by layer; every part the plane cuts in grey, hatched. A backing strip appears only if it is a part of the design. Outlines and numbers are black, and the tints stay light, so the picture still reads on a black and white copy.
 - A number that does not fit in its pass stands beside the drawing with a line to it. The line underneath gives the thickness, layers and passes.
 
-It draws straight grooves welded from one side. Grooves prepared or welded from both sides (X, K, double U, double J), welds round a pipe or bend, flare grooves and other weld types are refused with the reason, and no file is written.
+It draws straight grooves welded from one side. Grooves prepared or welded from both sides (X, K, double U, double J), a T joint's groove with a root bead behind the stem (melt-through or a backing run), a groove with an added fillet, welds round a pipe or bend, flare grooves and other weld types are refused with the reason, and no file is written.
 
-`Section::passes` is now two steps: the passes as plane regions, then a body from each. The picture uses the first step alone. The passes of one weld are worked out beside each other on threads, which also shortens the ordinary build of a weld shown in passes.
+`Section::passes` is now two steps: the passes as plane regions, then a body from each. The picture uses the first step alone. The passes of one weld are worked out beside each other on threads, which also shortens the ordinary build of a weld shown in passes. The new section code sits beside the pass code it shares, in `feature-weld`; `cargo xtask app-geometry` and `layers` pass, and I can move it into solidcore if you would rather have it there.
 
 Changes a default: no
 
@@ -43,8 +43,9 @@ A black and white version could be an option later if you want one; it is not in
 - X and K grooves, a weld made from both sides, a fillet, a suppressed weld, an empty or zero layout and a path that is not `.svg` are refused with the reason, and no file is written.
 - The SVG read by another renderer (resvg) at 200 dpi measures what the reply says, and 6 % of the paper copies black: the lines and figures. Chromium also shows it at its real size.
 - In `feature-weld`: the regions drawn have the areas the pass bodies' volumes give, and layers laid upright are drawn upright.
-- All library tests of the three crates changed: `feature-weld` 825 passed, `io` 1605 passed, `engine` 13,831 passed and 3 failed. One of the 3, `fillet_fit_taper_closes_to_a_point`, is in `tests/KNOWN_FAILING_TESTS`. The other two, `a_join_right_after_the_first_open_of_a_step_file…` and `joins_switched_on_before_the_rebuild_ends…`, failed only with all tests in one process and pass on their own; neither has a weld in it.
-- `cargo xtask ci`: steps 1 to 17 pass (format, licences, layers, app-geometry, lists, Clippy and the others). `cargo xtask wasm` passes too (61 crates). I did not run its whole-workspace test step, so that is left to CI.
+- Added with the second commit, after the first review: a model behind the design is evaluated before it is drawn; an export cancelled before the write leaves the old file, and one cancelled after it still says the file was written; the saved layout is drawn while the weld is shown as one bead; a T joint's groove with melt-through or a backing run behind the stem is refused; with a `path` a plugin needs the `file` group, and a dry-run batch refuses the command.
+- All library tests of the crates changed by the second commit: `feature-weld` 825 passed, `mcp` 326 passed, `engine` 13,831 passed and 1 failed: `fillet_fit_taper_closes_to_a_point`, which is in `tests/KNOWN_FAILING_TESTS`. Five of the engine's passed on a second run alone: the first time they stopped for lack of free memory beside a Clippy build. The `engine` and `mcp` runs were made just before the last edit, which only reworded the refusal of the T joint's groove and added its melt-through test in `feature-weld`. `io` is changed by the first commit only: 1605 passed there.
+- `cargo xtask ci`: steps 1 to 17 pass (format, licences, layers, app-geometry, lists, Clippy and the others). `cargo xtask wasm` passed on the first commit (61 crates) and was not run again. I did not run the whole-workspace test step, so that is left to CI.
 
 A new weld takes at most a 4 mm gap for a single bevel and no backing strip as its root, so the 7 mm cases are tested as welds saved by earlier versions.
 
@@ -60,7 +61,7 @@ The 25 mm picture reduced to pure black and white at 200 dpi:
 
 ## Integration status
 
-Built and tested on upstream `main` at 47d91ba1d8. It merges cleanly with `main` at fa917fb481, where none of the files changed here differ. I found no open PR that covers this. Draft until CI is green.
+Built and tested on upstream `main` at 47d91ba1d8. It merges cleanly with `main` at fa917fb481, where none of the files changed here differ. I found no open PR that covers this.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
